@@ -8,7 +8,7 @@ Android uygulama kimliği `com.aladhkar.android`. Workspace'teki `Al-Adhkar` Run
 - Al-Kitab ve Al-Hikma'daki uygulama teması ve okuyucu teması ayrımı korundu. Okuyucu gövdesinin renkleri ayrı, üst çubuk ve dipnot pencereleri uygulama temasında. Ayarlarda iki tema listesi, gerçek bir dua önizlemesi, Arapça ve tercüme metin boyutları ve Arapça yazı tipi seçimi var. [Al-Kitab](https://github.com/furkancemalcaliskan/alkitab) · [Al-Hikma](https://github.com/furkancemalcaliskan/alhikma)
 - Al-Hikma `.pb.gz` dosyasını indirip GZIP ve JVM Protobuf ile açıyor, ardından Room işlemi içinde içeriği ve sürümü güncelliyor. Al-Adhkar aynı dağıtım düzenini `kotlinx.serialization` Protobuf ve Okio ile ortak kodda uyguluyor. Hisnü’l-Müslim boyutundaki katalog için bellekte bölüm ve dua indeksleri yeterli. Kullanıcı ayarları, okuma geçmişi, notlu yer işaretleri ve koleksiyonlar atomik yazılan küçük bir dosyada duruyor. [Al-Hikma içerik deposu](https://github.com/furkancemalcaliskan/alhikma-content)
 
-Google Sans arayüz, Uthmani Nesih Arapça okuyucu ve Lora tercüme yazı tipleri Al-Hikma ile aynı font dosyalarından derleniyor. Varsayılan font dizini workspace’teki Al-Hikma kaynağı. Başka bir checkout'ta aynı fontları `aladhkarReferenceFontsDir` ile göstermek mümkün. Okuyucu paletleri, alt navigasyon, bölüm kartları, kütüphane panelleri ve ayar alt ekranları Compose Multiplatform içinde çalışıyor.
+Google Sans, Uthmani Nesih, Lora ve Noto yazı tipleri Al-Adhkar’ın [ortak Compose kaynaklarında](../shared/src/commonMain/composeResources/font) yer alır. Android ve iOS derlemeleri aynı dosyaları paketler. Okuyucu paletleri, alt navigasyon, bölüm kartları, kütüphane panelleri ve ayar alt ekranları Compose Multiplatform içinde çalışıyor.
 
 ## Platform sınırları
 

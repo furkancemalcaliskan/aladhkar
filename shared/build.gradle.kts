@@ -9,23 +9,10 @@ plugins {
 }
 
 val localContent = providers.gradleProperty("aladhkarContentDir").orElse("../aladhkar-content")
-val referenceFonts = providers.gradleProperty("aladhkarReferenceFontsDir")
-    .orElse("../alhikma/app/src/main/res/font")
 val bundledContent = tasks.register<Sync>("bundleCatalog") {
     val source = rootProject.file(localContent.get())
     from("src/commonMain/composeResources") {
         exclude("drawable/adhkar_calligraphy.svg", "drawable/muhammad_pbuh.svg")
-    }
-    val fontSource = rootProject.file(referenceFonts.get())
-    val referenceFontNames = listOf(
-        "google_sans_regular.ttf", "google_sans_medium.ttf", "google_sans_bold.ttf",
-        "lora_regular.ttf", "lora_italic.ttf", "lora_bold.ttf", "lora_bold_italic.ttf",
-        "kfgqpc_uthman_taha_naskh.ttf", "kfgqpc_uthman_taha_naskh_bold.ttf",
-        "noto_nastaliq_urdu_regular.ttf", "noto_serif_bengali_regular.ttf", "noto_serif_bengali_bold.ttf",
-    )
-    from(fontSource) {
-        include(referenceFontNames)
-        into("font")
     }
     from(rootProject.layout.projectDirectory.dir("third_party/fonts")) {
         into("files/licenses")
@@ -43,9 +30,6 @@ val bundledContent = tasks.register<Sync>("bundleCatalog") {
         into("files/catalog")
     }
     doFirst {
-        require(referenceFontNames.all { fontSource.resolve(it).isFile }) {
-            "Reference typography is missing from ${fontSource.path}. Set aladhkarReferenceFontsDir to the font directory."
-        }
         require(source.resolve("inventory/versions/resources.pb.gz").isFile &&
             source.resolve("translations/ar.pb.gz").isFile) {
             "Verified content is missing from ${source.path}. Set aladhkarContentDir to its location."

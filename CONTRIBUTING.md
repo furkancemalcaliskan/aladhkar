@@ -9,13 +9,13 @@
 
 ## Build locally
 
-Use JDK 25 and Android SDK Platform 36. Place the public `aladhkar-content` and `alhikma` checkouts beside this repository. They supply the Arabic package, inventory, and fonts. The [build inputs action](.github/actions/build-inputs/action.yml) pins the revisions used by CI.
+Use JDK 25 and Android SDK Platform 36. Place the public `aladhkar-content` checkout beside this repository. It supplies the Arabic package and inventory. The [build inputs action](.github/actions/build-inputs/action.yml) pins the content revision used by CI. Fonts are bundled in [the shared Compose resources](shared/src/commonMain/composeResources/font).
 
 ```sh
 ./gradlew :app:assembleDebug :shared:testAndroidHostTest
 ```
 
-Use `gradlew.bat` on Windows. Set `aladhkarContentDir` and `aladhkarReferenceFontsDir` for nonstandard paths.
+Use `gradlew.bat` on Windows. Set `aladhkarContentDir` if the content checkout is elsewhere.
 
 For iOS, install Xcode and XcodeGen on macOS and run the following from the repository root.
 
