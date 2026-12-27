@@ -72,7 +72,6 @@ kotlin {
 
     if (System.getProperty("os.name").startsWith("Mac", ignoreCase = true)) {
         listOf(iosArm64(), iosSimulatorArm64(), iosX64()).forEach {
-            it.compilations.getByName("main").cinterops.create("gzip")
             it.binaries.framework {
                 baseName = "AlAdhkar"
                 isStatic = true
