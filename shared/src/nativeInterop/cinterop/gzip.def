@@ -1,0 +1,4 @@
+headers = zlib.h
+headerFilter = zlib.h
+linkerOpts = -lz
+package = com.aladhkar.zlib

@@ -1,0 +1,26 @@
+name: Al-Adhkar build inputs
+description: Check out the verified content and font revisions beside the app
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v6
+      with:
+        repository: furkancemalcaliskan/aladhkar-content
+        ref: a94e832b3ca4c4c352b85ac418bcf4e3149f81aa
+        path: aladhkar-content
+        persist-credentials: false
+    - uses: actions/checkout@v6
+      with:
+        repository: furkancemalcaliskan/alhikma
+        ref: 732d9f4cba2bf6f0e47f38d07b0deb2ddcd8135f
+        path: alhikma
+        persist-credentials: false
+        sparse-checkout: app/src/main/res/font
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: "25"
+        cache: gradle
+        cache-dependency-path: |
+          aladhkar/**/*.gradle.kts
+          aladhkar/gradle/wrapper/gradle-wrapper.properties

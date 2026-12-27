@@ -1,0 +1,18 @@
+<resources>
+    <color name="startup_default_background">@color/startup_default_dark_background</color>
+    <color name="startup_default_ink">@color/startup_default_dark_ink</color>
+    <color name="startup_classic_green_ink">@color/startup_classic_green_dark_ink</color>
+    <color name="startup_green_background">@color/startup_green_dark_background</color>
+    <color name="startup_green_ink">@color/startup_green_dark_ink</color>
+    <color name="startup_red_background">@color/startup_red_dark_background</color>
+    <color name="startup_red_ink">@color/startup_red_dark_ink</color>
+    <color name="startup_purple_background">@color/startup_purple_dark_background</color>
+    <color name="startup_purple_ink">@color/startup_purple_dark_ink</color>
+    <color name="startup_violet_background">@color/startup_violet_dark_background</color>
+    <color name="startup_violet_ink">@color/startup_violet_dark_ink</color>
+    <color name="startup_yellow_background">@color/startup_yellow_dark_background</color>
+    <color name="startup_yellow_ink">@color/startup_yellow_dark_ink</color>
+    <color name="startup_mono_background">@color/startup_mono_dark_background</color>
+    <color name="startup_mono_ink">@color/startup_mono_dark_ink</color>
+    <bool name="startup_light_bars">false</bool>
+</resources>

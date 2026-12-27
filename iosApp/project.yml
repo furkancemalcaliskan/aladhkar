@@ -1,0 +1,32 @@
+name: AlAdhkar
+options:
+  bundleIdPrefix: com.aladhkar
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  AlAdhkar:
+    type: application
+    platform: iOS
+    sources:
+      - AlAdhkarApp.swift
+      - Assets.xcassets
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aladhkar.ios
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Al-Adhkar
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework AlAdhkar -lz"
+    preBuildScripts:
+      - name: Build Kotlin framework
+        shell: /bin/bash
+        script: |
+          if [ "$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED" = YES ]; then exit 0; fi
+          cd "$SRCROOT/.."
+          bash ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false

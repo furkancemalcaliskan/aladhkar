@@ -7,4 +7,6 @@ https://github.com/furkancemalcaliskan/alkitab
 The palette values, additional interface drawables, and reference font assets are reused from the Al-Hikma app.
 https://github.com/furkancemalcaliskan/alhikma
 
+The Google Sans, Lora, Noto Serif Bengali, and Noto Nastaliq Urdu notices are in third_party/fonts and are included in the app resources. KFGQPC Uthman Taha Naskh is attributed to the King Fahd Glorious Quran Printing Complex.
+
 The content bundled with the application is published by IslamHouse. It has separate rights and attribution. See the Edition metadata in each package and the content rights report.
