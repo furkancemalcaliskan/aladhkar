@@ -5,14 +5,11 @@ import androidx.compose.ui.window.ComposeUIViewController
 import com.aladhkar.core.AdhkarPlatform
 import com.aladhkar.core.DEFAULT_CONTENT_BASE_URL
 import com.aladhkar.ui.AdhkarApp
-import com.aladhkar.zlib.gzclose
-import com.aladhkar.zlib.gzopen
-import com.aladhkar.zlib.gzread
 import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okio.Buffer
+import okio.GzipSource
 import okio.Path.Companion.toPath
 import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
@@ -21,11 +18,11 @@ import platform.Foundation.NSDateFormatterShortStyle
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSHomeDirectory
 import platform.Foundation.NSLocale
-import platform.Foundation.preferredLanguages
-import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLSession
-import platform.Foundation.NSUUID
+import platform.Foundation.dataTaskWithURL
+import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.preferredLanguages
 import platform.UIKit.UIViewController
 import platform.posix.memcpy
 import kotlin.coroutines.resume
@@ -46,7 +43,7 @@ private class ApplePlatform(contentBaseUrl: String) : AdhkarPlatform {
     override fun shortDateTime(epochMillis: Long): String = NSDateFormatter().apply {
         dateStyle = NSDateFormatterShortStyle
         timeStyle = NSDateFormatterShortStyle
-    }.stringFromDate(NSDate(timeIntervalSince1970 = epochMillis / 1000.0))
+    }.stringFromDate(NSDate.dateWithTimeIntervalSince1970(epochMillis / 1000.0))
 
     override val canDownload = Regex("https://[A-Za-z0-9./_-]+").matches(base)
 
@@ -74,24 +71,12 @@ private class ApplePlatform(contentBaseUrl: String) : AdhkarPlatform {
 
     override fun gunzip(bytes: ByteArray, limit: Int): ByteArray {
         require(bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte())
-        val temporary = NSTemporaryDirectory().toPath() / NSUUID().UUIDString
-        fileSystem.write(temporary) { write(bytes) }
-        try {
-            val gzip = checkNotNull(gzopen(temporary.toString(), "rb"))
-            try {
-                val result = Buffer()
-                val scratch = ByteArray(8192)
-                while (true) {
-                    val read = scratch.usePinned { gzread(gzip, it.addressOf(0).reinterpret(), scratch.size.toUInt()) }
-                    check(read >= 0 && result.size + read <= limit.toLong()) { "GZIP data is corrupt or exceeds limit" }
-                    if (read == 0) return result.readByteArray()
-                    result.write(scratch, 0, read)
-                }
-            } finally {
-                check(gzclose(gzip) == 0)
+        return GzipSource(Buffer().write(bytes)).use { gzip ->
+            val result = Buffer()
+            while (gzip.read(result, 8192) != -1L) {
+                check(result.size <= limit.toLong()) { "GZIP data exceeds limit" }
             }
-        } finally {
-            fileSystem.delete(temporary)
+            result.readByteArray()
         }
     }
 
