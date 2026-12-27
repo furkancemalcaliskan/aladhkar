@@ -1,14 +1,8 @@
 name: Al-Adhkar build inputs
-description: Check out the verified content revision and configure Java
+description: Configure Java and cache Gradle dependencies
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v6
-      with:
-        repository: furkancemalcaliskan/aladhkar-content
-        ref: a94e832b3ca4c4c352b85ac418bcf4e3149f81aa
-        path: aladhkar-content
-        persist-credentials: false
     - uses: actions/setup-java@v6
       with:
         distribution: temurin

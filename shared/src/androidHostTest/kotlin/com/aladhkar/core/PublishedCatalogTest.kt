@@ -16,8 +16,9 @@ import com.aladhkar.ui.readerRepetitions
 import com.aladhkar.ui.readingParagraphs
 import com.aladhkar.ui.withoutInlineNotes
 import com.aladhkar.ui.withoutRepetitionInstructions
-import java.io.File
+import java.io.ByteArrayOutputStream
 import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlin.io.path.createTempDirectory
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.protobuf.ProtoBuf
@@ -29,38 +30,58 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PublishedCatalogTest {
-    private val content = listOf(File("../../aladhkar-content"), File("../aladhkar-content"))
-        .first { it.resolve("inventory/versions/resources.pb.gz").isFile }
+    private val inventoryPath = "inventory/versions/resources.pb.gz"
+
+    private fun readResource(path: String): ByteArray =
+        checkNotNull(javaClass.getResourceAsStream("/$path")) { "Missing test resource: $path" }
+            .use { it.readBytes() }
+
+    private fun readPackagedResource(path: String): ByteArray =
+        readResource(path.removePrefix("files/catalog/"))
+
+    private fun gunzip(bytes: ByteArray): ByteArray =
+        GZIPInputStream(bytes.inputStream()).use { it.readBytes() }
+
+    private fun decodeInventory(bytes: ByteArray): Inventory =
+        ProtoBuf.decodeFromByteArray(Inventory.serializer(), gunzip(bytes))
+
+    private fun encodeInventory(inventory: Inventory): ByteArray {
+        val output = ByteArrayOutputStream()
+        GZIPOutputStream(output).use {
+            it.write(ProtoBuf.encodeToByteArray(Inventory.serializer(), inventory))
+        }
+        return output.toByteArray()
+    }
 
     @Test fun arabicShipsWithTheAppAndTranslationsRequireDownload() = runBlocking {
         val directory = createTempDirectory("aladhkar-catalog-").toFile()
         try {
             val requested = mutableListOf<String>()
+            val published = decodeInventory(readResource("published/$inventoryPath"))
+            val arabic = published.packages.single { it.language == "ar" }
+            val remoteTranslations = published.packages.filterNot { it.language == "ar" }
+            var remote = published.copy(packages = remoteTranslations + arabic.copy(contentVersion = arabic.contentVersion + 1))
+            var online = true
             val platform = object : AdhkarPlatform {
                 override val storage = directory.toOkioPath()
                 override val locale = "tr"
-                override val canDownload = true
+                override val canDownload get() = online
 
-                override suspend fun download(path: String, limit: Int, onBytes: (Int) -> Unit): ByteArray =
-                    content.resolve(path).readBytes().also {
-                        assertTrue(it.size <= limit)
-                        requested += path
-                        onBytes(it.size)
-                    }
+                override suspend fun download(path: String, limit: Int, onBytes: (Int) -> Unit): ByteArray {
+                    check(online)
+                    val bytes = if (path == inventoryPath) encodeInventory(remote) else readResource("published/$path")
+                    assertTrue(bytes.size <= limit)
+                    requested += path
+                    onBytes(bytes.size)
+                    return bytes
+                }
 
                 override fun gunzip(bytes: ByteArray, limit: Int): ByteArray =
-                    GZIPInputStream(bytes.inputStream()).use { it.readBytes() }.also { assertTrue(it.size <= limit) }
+                    this@PublishedCatalogTest.gunzip(bytes).also { assertTrue(it.size <= limit) }
 
                 override fun openQuran(surah: Int, first: Int, last: Int) = false
             }
-            val store = CatalogStore(platform) { path ->
-                when (path) {
-                    "files/catalog/ar.pb.gz.bin" -> content.resolve("translations/ar.pb.gz").readBytes()
-                    "files/catalog/resources.pb.gz.bin" ->
-                        content.resolve("inventory/versions/resources.pb.gz").readBytes()
-                    else -> error("Unexpected packaged resource: $path")
-                }
-            }
+            val store = CatalogStore(platform) { readPackagedResource(it) }
             assertEquals(false, store.settings().setupComplete)
             val unfinished = UserSettings(language = "tr", setupComplete = false)
             store.save(unfinished)
@@ -72,25 +93,34 @@ class PublishedCatalogTest {
 
             val fresh = store.translationCatalog()
             assertEquals(listOf("ar"), fresh.installed.packages.map { it.language })
-            val arabic = store.load(fresh.installed, "tr")
-            assertEquals("ar", arabic.second.language)
-            assertEquals(arabic.first, arabic.second)
+            assertEquals(fresh.installed, fresh.available)
+            val offlineArabic = store.load(fresh.installed, "tr")
+            assertEquals("ar", offlineArabic.second.language)
+            assertEquals(offlineArabic.first, offlineArabic.second)
             assertTrue(requested.isEmpty())
 
+            val withRemoteArabic = store.translationCatalog(refresh = true)
+            assertEquals(arabic, withRemoteArabic.available.packages.single { it.language == "ar" })
+            remote = published.copy(packages = remoteTranslations)
             val available = store.translationCatalog(refresh = true)
+            assertEquals(withRemoteArabic, available)
             val turkish = available.available.packages.single { it.language == "tr" }
             store.installTranslation(turkish) {}
             val installed = store.translationCatalog()
             val translated = store.load(installed.installed, "tr")
-            assertEquals(arabic.first, translated.first)
+            assertEquals(offlineArabic.first, translated.first)
             assertEquals("tr", translated.second.language)
-            assertEquals(listOf("inventory/versions/resources.pb.gz", "translations/tr.pb.gz"), requested)
+            assertEquals(listOf(inventoryPath, inventoryPath, "translations/tr.pb.gz"), requested)
             assertTrue(directory.resolve("tr-${turkish.contentVersion}.pb.gz").isFile)
+
+            online = false
+            val reopened = CatalogStore(platform) { readPackagedResource(it) }
+            assertEquals(translated, reopened.load(reopened.translationCatalog(refresh = true).installed, "tr"))
 
             store.deleteTranslation("tr")
             val deleted = store.translationCatalog()
             assertEquals(listOf("ar"), deleted.installed.packages.map { it.language })
-            assertEquals(arabic, store.load(deleted.installed, "tr"))
+            assertEquals(offlineArabic, store.load(deleted.installed, "tr"))
         } finally {
             directory.deleteRecursively()
         }
@@ -145,28 +175,29 @@ class PublishedCatalogTest {
     }
 
     @Test fun checkedInPacksReadWithTheMultiplatformSchema() {
-        val inventoryFile = content.resolve("inventory/versions/resources.pb.gz")
-        val inventory = ProtoBuf.decodeFromByteArray(Inventory.serializer(),
-            GZIPInputStream(inventoryFile.inputStream()).use { it.readBytes() })
-        validateInventory(inventory)
-        var authority: Bundle? = null
-        var turkish: Bundle? = null
-        for (pack in inventory.packages.sortedBy { it.language != "ar" }) {
-            val bytes = content.resolve(pack.path).readBytes()
-            assertEquals(pack.sha256, bytes.toByteString().sha256().hex())
-            val raw = GZIPInputStream(bytes.inputStream()).use { it.readBytes() }
-            val bundle = ProtoBuf.decodeFromByteArray(Bundle.serializer(), raw)
-            validateBundle(bundle, pack, authority)
-            if (pack.language == "ar") {
-                authority = bundle
-                assertTrue(bundle.entries.any { it.repetitionCount > 0 })
-                assertTrue(bundle.footnotes.isNotEmpty())
-            } else if (pack.language == "tr") {
-                turkish = bundle
+        val packaged = decodeInventory(readPackagedResource("files/catalog/resources.pb.gz.bin"))
+        validateInventory(packaged)
+        val arabic = packaged.packages.single()
+        assertEquals("ar", arabic.language)
+        assertEquals(3, arabic.contentVersion)
+
+        val published = decodeInventory(readResource("published/$inventoryPath"))
+        validateInventory(published)
+        assertEquals(arabic, published.packages.single { it.language == "ar" })
+        val turkish = published.packages.single { it.language == "tr" }
+
+        fun decodePackage(descriptor: PackageDescriptor, bytes: ByteArray, authority: Bundle? = null): Bundle {
+            assertEquals(descriptor.size, bytes.size)
+            assertEquals(descriptor.sha256, bytes.toByteString().sha256().hex())
+            return ProtoBuf.decodeFromByteArray(Bundle.serializer(), gunzip(bytes)).also {
+                validateBundle(it, descriptor, authority)
             }
         }
-        val canonical = assertNotNull(authority)
-        val translation = assertNotNull(turkish)
+
+        val canonical = decodePackage(arabic, readPackagedResource("files/catalog/ar.pb.gz.bin"))
+        val translation = decodePackage(turkish, readResource("published/${turkish.path}"), canonical)
+        assertTrue(canonical.entries.any { it.repetitionCount > 0 })
+        assertTrue(canonical.footnotes.isNotEmpty())
         verifyArabicReaderFormatting(canonical)
         val repeatTargets = canonical.entries.associate { entry ->
             entry.sourceNumber to entry.readerRepetitions().map { it.target }

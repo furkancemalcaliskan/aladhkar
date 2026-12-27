@@ -70,9 +70,9 @@ interface AdhkarPlatform {
     fun openQuran(surah: Int, first: Int, last: Int): Boolean
 }
 
-internal fun validateInventory(inventory: Inventory) {
+internal fun validateInventory(inventory: Inventory, requireArabic: Boolean = true) {
     require(inventory.schemaVersion == 1 && inventory.canonId == CANON)
-    require(inventory.packages.any { it.language == "ar" })
+    require(!requireArabic || inventory.packages.any { it.language == "ar" })
     require(inventory.packages.distinctBy { it.language }.size == inventory.packages.size)
     require(inventory.packages.all {
         Regex("[a-z][a-z0-9-]{1,15}").matches(it.language) &&
@@ -152,10 +152,10 @@ class CatalogStore internal constructor(
         mutex.withLock {
             val packaged = packagedInventory()
             val installed = installedInventory(packaged)
-            val previous = known ?: readInventory("resources.pb.gz") ?: packaged
-            val available = merge(merge(installed, packaged), previous)
+            val previous = known ?: readInventory("resources.pb.gz")
+            val available = previous?.let { merge(installed, it) } ?: installed
             val remote = if (refresh && platform.canDownload) {
-                decodeInventory(platform.download(INVENTORY_PATH, MAX_PACK_BYTES))
+                decodeInventory(platform.download(INVENTORY_PATH, MAX_PACK_BYTES), requireArabic = false)
             } else null
             TranslationCatalog(
                 installed,
@@ -234,15 +234,20 @@ class CatalogStore internal constructor(
     private fun merge(older: Inventory, newer: Inventory): Inventory {
         val packages = older.packages.associateBy { it.language }.toMutableMap()
         for (item in newer.packages) {
+            if (item.language == "ar") continue
             val old = packages[item.language]
             if (old == null || item.contentVersion > old.contentVersion) packages[item.language] = item
         }
         return older.copy(packages = packages.values.sortedBy { it.language })
     }
 
-    private fun decodeInventory(bytes: ByteArray, compressed: Boolean = true): Inventory {
+    private fun decodeInventory(
+        bytes: ByteArray,
+        compressed: Boolean = true,
+        requireArabic: Boolean = true,
+    ): Inventory {
         val raw = if (compressed) platform.gunzip(bytes, MAX_PACK_BYTES) else bytes
-        return ProtoBuf.decodeFromByteArray<Inventory>(raw).also(::validateInventory)
+        return ProtoBuf.decodeFromByteArray<Inventory>(raw).also { validateInventory(it, requireArabic) }
     }
 
     private fun packagePath(descriptor: PackageDescriptor): Path =

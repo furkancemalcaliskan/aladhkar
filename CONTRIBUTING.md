@@ -9,13 +9,13 @@
 
 ## Build locally
 
-Use JDK 25 and Android SDK Platform 36. Place the public `aladhkar-content` checkout beside this repository. It supplies the Arabic package and inventory. The [build inputs action](.github/actions/build-inputs/action.yml) pins the content revision used by CI. Fonts are bundled in [the shared Compose resources](shared/src/commonMain/composeResources/font).
+Use JDK 25 and Android SDK Platform 36. Clone Al-Adhkar to build the app. The offline Arabic catalog and fonts are included in the [shared Compose resources](shared/src/commonMain/composeResources). The app fetches available translations from aladhkar-content at runtime.
 
 ```sh
 ./gradlew :app:assembleDebug :shared:testAndroidHostTest
 ```
 
-Use `gradlew.bat` on Windows. Set `aladhkarContentDir` if the content checkout is elsewhere.
+Use `gradlew.bat` on Windows.
 
 For iOS, install Xcode and XcodeGen on macOS and run the following from the repository root.
 

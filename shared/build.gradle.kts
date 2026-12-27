@@ -8,32 +8,12 @@ plugins {
     id("org.jetbrains.compose")
 }
 
-val localContent = providers.gradleProperty("aladhkarContentDir").orElse("../aladhkar-content")
 val bundledContent = tasks.register<Sync>("bundleCatalog") {
-    val source = rootProject.file(localContent.get())
     from("src/commonMain/composeResources") {
         exclude("drawable/adhkar_calligraphy.svg", "drawable/muhammad_pbuh.svg")
     }
     from(rootProject.layout.projectDirectory.dir("third_party/fonts")) {
         into("files/licenses")
-    }
-    from(source.resolve("translations")) {
-        include("ar.pb.gz")
-        // Keep AAPT from expanding GZIP assets while packaging the APK.
-        rename { name -> "$name.bin" }
-        into("files/catalog")
-    }
-    from(source.resolve("inventory/versions")) {
-        include("resources.pb.gz")
-        // Keep AAPT from expanding GZIP assets while packaging the APK.
-        rename { name -> "$name.bin" }
-        into("files/catalog")
-    }
-    doFirst {
-        require(source.resolve("inventory/versions/resources.pb.gz").isFile &&
-            source.resolve("translations/ar.pb.gz").isFile) {
-            "Verified content is missing from ${source.path}. Set aladhkarContentDir to its location."
-        }
     }
     into(layout.buildDirectory.dir("generated/catalog"))
 }
@@ -74,5 +54,8 @@ kotlin {
             implementation("com.squareup.okio:okio:3.16.4")
         }
         commonTest.dependencies { implementation(kotlin("test")) }
+        named("androidHostTest") {
+            resources.srcDir("src/commonMain/composeResources/files/catalog")
+        }
     }
 }
