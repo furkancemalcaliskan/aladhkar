@@ -71,12 +71,15 @@ private class ApplePlatform(contentBaseUrl: String) : AdhkarPlatform {
 
     override fun gunzip(bytes: ByteArray, limit: Int): ByteArray {
         require(bytes.size >= 2 && bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte())
-        return GzipSource(Buffer().write(bytes)).use { gzip ->
+        val gzip = GzipSource(Buffer().write(bytes))
+        try {
             val result = Buffer()
             while (gzip.read(result, 8192) != -1L) {
                 check(result.size <= limit.toLong()) { "GZIP data exceeds limit" }
             }
-            result.readByteArray()
+            return result.readByteArray()
+        } finally {
+            gzip.close()
         }
     }
 
