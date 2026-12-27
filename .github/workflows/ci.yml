@@ -52,6 +52,8 @@ jobs:
   ios:
     name: Build iOS
     runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     defaults:
       run:
         working-directory: aladhkar/iosApp
@@ -63,8 +65,11 @@ jobs:
       - uses: ./aladhkar/.github/actions/build-inputs
       - name: Generate the Xcode project
         run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
           command -v xcodegen >/dev/null || brew install xcodegen
           xcodegen generate
       - name: Build the unsigned iOS app
         run: |
-          xcodebuild -project AlAdhkar.xcodeproj -scheme AlAdhkar -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project AlAdhkar.xcodeproj -scheme AlAdhkar -configuration Release \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

@@ -5,9 +5,9 @@
 1. Complete the milestone's pre-release checks and configure production signing. Leave items that depend on the signed release artifacts open until those artifacts are verified. Confirm `versionName` and `versionCode` in [the Android build](../app/build.gradle.kts) and matching iOS values in [the XcodeGen spec](../iosApp/project.yml).
 2. Open a release PR from `develop` to `main`. Record passing CI and the maintainer's device acceptance result or waiver. Resolve review discussions and use a merge commit.
 3. After the maintainer authorizes publication, create a signed annotated `vMAJOR.MINOR.PATCH` tag on the promoted `main` commit. Verify GitHub recognizes the signing key. Push the tag.
-4. Review the draft produced by [the release workflow](../.github/workflows/release.yml). Verify the versioned Android APK, signature, SHA-256 checksum, and R8 mapping. Install-test the signed APK before publishing the draft.
+4. Review the draft produced by [the release workflow](../.github/workflows/release.yml). Verify the signed Android APK and iOS IPA, their SHA-256 checksums, and the Android R8 mapping. Install-test the APK and verify the IPA in App Store Connect before publishing the draft.
 
-The workflow checks the tag signature, main ancestry, and both version numbers. It creates or refreshes a GitHub draft. The maintainer publishes the reviewed release.
+The workflow checks the tag signature, main ancestry, and both version numbers. It creates or refreshes one GitHub draft per tag after both signed packages and the R8 mapping are ready. The maintainer publishes the reviewed release.
 
 ## Android signing
 
@@ -22,7 +22,7 @@ Keep the production keystore outside the repository. Without credentials, `./gra
 
 ## iOS export
 
-CI compiles an unsigned iOS build on macOS. Enable signed export with the repository Actions variable `ALADHKAR_IOS_RELEASE_ENABLED=true` and these secrets.
+CI compiles an unsigned iOS build on macOS using the same Xcode 26 toolchain as the signed export. Configure these required repository Actions secrets for the release.
 
 | GitHub Actions secret | Value |
 | --- | --- |
@@ -35,4 +35,4 @@ The workflow archives the app and exports an App Store Connect `.ipa`. It checks
 
 ## First public release
 
-Keep the repository and its Project private until approved. Verify the [develop](../.github/rulesets/develop.json), [main](../.github/rulesets/main.json), and [tag](../.github/rulesets/tags.json) ruleset definitions and review issue attachments and release notes before changing visibility. GitHub Free only enforces rulesets on public repositories. Apply the prepared rulesets once the approved repository visibility or plan supports them and before merging the first promotion PR or pushing its tag. The Android release can proceed independently of Apple signing.
+Keep the repository and its Project private until approved. Verify the [develop](../.github/rulesets/develop.json), [main](../.github/rulesets/main.json), and [tag](../.github/rulesets/tags.json) ruleset definitions and review issue attachments and release notes before changing visibility. GitHub Free only enforces rulesets on public repositories. Apply the prepared rulesets once the approved repository visibility or plan supports them and before merging the first promotion PR or pushing its tag.

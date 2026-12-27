@@ -63,9 +63,10 @@ jobs:
 
   ios:
     name: Export signed IPA
-    if: vars.ALADHKAR_IOS_RELEASE_ENABLED == 'true'
     needs: validate
     runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     defaults:
       run:
         working-directory: aladhkar
@@ -76,7 +77,10 @@ jobs:
           persist-credentials: false
       - uses: ./aladhkar/.github/actions/build-inputs
       - name: Install XcodeGen
-        run: command -v xcodegen >/dev/null || brew install xcodegen
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          command -v xcodegen >/dev/null || brew install xcodegen
       - name: Archive, sign, and verify the iOS app
         env:
           ALADHKAR_IOS_CERTIFICATE_BASE64: ${{ secrets.ALADHKAR_IOS_CERTIFICATE_BASE64 }}
@@ -95,10 +99,6 @@ jobs:
   draft:
     name: Create draft release
     needs: [validate, android, ios]
-    if: >-
-      ${{ always() && !cancelled() && needs.validate.result == 'success'
-      && needs.android.result == 'success'
-      && (needs.ios.result == 'success' || needs.ios.result == 'skipped') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -108,7 +108,6 @@ jobs:
           name: android-release
           path: release-assets
       - uses: actions/download-artifact@v4
-        if: needs.ios.result == 'success'
         with:
           name: ios-release
           path: release-assets
@@ -119,13 +118,15 @@ jobs:
         run: |
           apk="Al-Adhkar-$GITHUB_REF_NAME.apk"
           ipa="Al-Adhkar-$GITHUB_REF_NAME.ipa"
-          assets=("$apk" mapping.txt.gz)
-          signed=("$apk")
-          if [[ -f "$ipa" ]]; then
-            assets+=("$ipa")
-            signed+=("$ipa")
-          fi
-          sha256sum "${signed[@]}" > SHA256SUMS.txt
+          packages=("$apk" "$ipa")
+          assets=("${packages[@]}" mapping.txt.gz)
+          for asset in "${assets[@]}"; do
+            if [[ ! -s "$asset" ]]; then
+              echo "::error::Missing release asset $asset."
+              exit 1
+            fi
+          done
+          sha256sum "${packages[@]}" > SHA256SUMS.txt
           assets+=(SHA256SUMS.txt)
 
           if is_draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
@@ -133,7 +134,8 @@ jobs:
               echo "::error::The release is already published."
               exit 1
             fi
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${assets[@]}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+              --title "$GITHUB_REF_NAME" --generate-notes "${assets[@]}"
           fi
-          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${assets[@]}" --clobber
