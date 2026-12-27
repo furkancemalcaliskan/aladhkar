@@ -1,0 +1,10 @@
+Al-Adhkar source code is distributed under GPL-3.0. See LICENSE.
+
+The following shared drawable assets are used from the Al-Kitab app:
+ic_book_open_text.xml, ic_library.xml, dr_icon_settings.xml, dr_icon_search.xml, ic_repeat.xml
+https://github.com/furkancemalcaliskan/alkitab
+
+The palette values, additional interface drawables, and reference font assets are reused from the Al-Hikma app.
+https://github.com/furkancemalcaliskan/alhikma
+
+The content bundled with the application is published by IslamHouse. It has separate rights and attribution. See the Edition metadata in each package and the content rights report.
