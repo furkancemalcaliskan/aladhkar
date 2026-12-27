@@ -126,6 +126,23 @@ class PublishedCatalogTest {
         }
     }
 
+    @Test fun englishOpeningArticlesUseThePublishedEditionBoundary() {
+        val introduction = Paragraph(text = "Introduction", role = "heading", sourceAnchor = "en-p7-t5")
+        val remembrance = Paragraph(
+            text = "The virtue of remembering Allāh",
+            role = "heading",
+            sourceAnchor = "en-p9-t5",
+        )
+        val english = Bundle(
+            language = "en",
+            edition = Edition(itemId = "39062"),
+            frontMatter = listOf(introduction, remembrance),
+        )
+
+        assertEquals(listOf(introduction), english.openingParagraphs(OpeningArticle.Preface))
+        assertEquals(listOf(remembrance), english.openingParagraphs(OpeningArticle.DhikrMerit))
+    }
+
     private fun verifyArabicReaderFormatting(canonical: Bundle) {
         val entries = canonical.entries.associateBy { it.sourceNumber }
         fun reading(number: String, showsTranslation: Boolean): String =

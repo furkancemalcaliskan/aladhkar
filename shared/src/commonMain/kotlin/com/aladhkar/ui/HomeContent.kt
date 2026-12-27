@@ -38,6 +38,7 @@ internal fun Bundle.openingParagraphs(article: OpeningArticle): List<Paragraph> 
     val heading = when (edition?.itemId) {
         "2522" -> "p3"
         "861" -> "p2"
+        "39062" -> "en-p9-t5"
         else -> return emptyList()
     }
     val boundary = frontMatter.indexOfFirst { it.role == "heading" && it.sourceAnchor == heading }
