@@ -67,6 +67,7 @@ jobs:
     runs-on: macos-15
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
     defaults:
       run:
         working-directory: aladhkar
