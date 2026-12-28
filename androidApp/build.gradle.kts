@@ -47,6 +47,7 @@ require(!useReleaseSigning || releaseSigning.values.all { !it.isNullOrBlank() })
 android {
     namespace = "com.aladhkar.android"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
     sourceSets.getByName("main") {
         assets.directories.add(rootProject.file("shared/catalog").absolutePath)
         assets.directories.add(rootProject.file("third_party/fonts").absolutePath)

@@ -13,3 +13,4 @@ iosApp/*.xcodeproj/
 *.p12
 *.mobileprovision
 .env
+fastlane/report.xml
