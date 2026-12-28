@@ -22,7 +22,9 @@ Keep the production keystore outside the repository. Without credentials, `./gra
 
 ## iOS export
 
-CI compiles an unsigned iOS build on macOS using the same Xcode 26 toolchain as the signed export. Configure these required repository Actions secrets for the release.
+The iOS CI job uploads `Al-Adhkar-unsigned.ipa` as the `unsigned-ipa` artifact. It contains the generic iOS device build and requires compatible signing and provisioning before it can run on a physical device.
+
+Configure these required repository Actions secrets for the signed release.
 
 | GitHub Actions secret | Value |
 | --- | --- |
