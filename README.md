@@ -12,18 +12,40 @@ Read daily adhkar and supplications in the original Arabic. Download a translati
 
 ## Languages and content
 
-The interface supports Arabic, Bangla, English, French, Turkish, and Urdu. The original Arabic edition ships with the app. Turkish is available as a downloadable translation.
+The interface supports Arabic, Bangla, English, French, Turkish, and Urdu. The original Arabic edition ships with the app. English and Turkish are available as downloadable translations.
+
+## Screenshots
+
+### Android
+
+<p align="center">
+  <img src="repo_assets/screenshots/android/1.png" alt="Android screenshot 1" width="150" />
+  <img src="repo_assets/screenshots/android/2.png" alt="Android screenshot 2" width="150" />
+  <img src="repo_assets/screenshots/android/3.png" alt="Android screenshot 3" width="150" />
+  <img src="repo_assets/screenshots/android/4.png" alt="Android screenshot 4" width="150" />
+  <img src="repo_assets/screenshots/android/5.png" alt="Android screenshot 5" width="150" />
+</p>
+
+### iOS
+
+<p align="center">
+  <img src="repo_assets/screenshots/ios/1.png" alt="iOS screenshot 1" width="150" />
+  <img src="repo_assets/screenshots/ios/2.png" alt="iOS screenshot 2" width="150" />
+  <img src="repo_assets/screenshots/ios/3.png" alt="iOS screenshot 3" width="150" />
+  <img src="repo_assets/screenshots/ios/4.png" alt="iOS screenshot 4" width="150" />
+  <img src="repo_assets/screenshots/ios/5.png" alt="iOS screenshot 5" width="150" />
+</p>
 
 ## Resources
 
 - [GitHub releases](https://github.com/furkancemalcaliskan/aladhkar/releases)
 - [Downloadable content and source information](https://github.com/furkancemalcaliskan/aladhkar-content)
-- [Contributing](CONTRIBUTING.md), [architecture](docs/architecture.md), and [releases](docs/releases.md)
+- [Contributing](CONTRIBUTING.md) and [releases](RELEASE.md)
 - [Support](SUPPORT.md) and [privacy policy](PRIVACY.md)
 
 ## Credits
 
-Hisn al-Muslim was compiled by Sa‘īd ibn ‘Alī ibn Wahf al-Qaḥṭānī. The editions come from [IslamHouse](https://islamhouse.com/ar/books/2522/). Al-Adhkar shares interface assets with [Al-Kitab](https://github.com/furkancemalcaliskan/alkitab) and [Al-Hikma](https://github.com/furkancemalcaliskan/alhikma). The [notices](NOTICE) and package metadata record their attribution.
+Hisn al-Muslim was compiled by Sa‘īd ibn ‘Alī ibn Wahf al-Qaḥṭānī. The editions come from [IslamHouse](https://islamhouse.com/ar/books/2522/). The [notices](NOTICE) and package metadata record source and asset attribution.
 
 ## License
 
