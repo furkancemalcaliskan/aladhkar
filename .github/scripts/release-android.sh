@@ -11,10 +11,10 @@ export ALADHKAR_KEYSTORE_FILE
 trap 'rm -f -- "$ALADHKAR_KEYSTORE_FILE"' EXIT
 printf '%s' "$ALADHKAR_KEYSTORE_BASE64" | base64 --decode > "$ALADHKAR_KEYSTORE_FILE"
 unset ALADHKAR_KEYSTORE_BASE64
-bash ./gradlew --no-daemon --stacktrace :app:assembleRelease
+bash ./gradlew --no-daemon --stacktrace -PaladhkarPlatform=android :androidApp:assembleRelease
 unset ALADHKAR_KEYSTORE_PASSWORD ALADHKAR_KEY_PASSWORD
 
-output=app/build/outputs/apk/release
+output=androidApp/build/outputs/apk/release
 apk_name=$(jq -er --arg version "$RELEASE_VERSION" --argjson build "$RELEASE_BUILD" '
     select(.applicationId == "com.aladhkar.android")
     | .elements
@@ -26,4 +26,4 @@ apk_name=$(jq -er --arg version "$RELEASE_VERSION" --argjson build "$RELEASE_BUI
 assets=build/release-assets
 mkdir -p "$assets"
 cp "$output/$apk_name" "$assets/Al-Adhkar-v$RELEASE_VERSION.apk"
-gzip -n -9 -c app/build/outputs/mapping/release/mapping.txt > "$assets/mapping.txt.gz"
+gzip -n -9 -c androidApp/build/outputs/mapping/release/mapping.txt > "$assets/mapping.txt.gz"

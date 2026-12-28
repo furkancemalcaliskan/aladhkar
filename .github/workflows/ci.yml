@@ -42,11 +42,11 @@ jobs:
       - name: Install the Android build SDK
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build debug APK and run host tests
-        run: bash ./gradlew --no-daemon :app:assembleDebug :shared:testAndroidHostTest
+        run: bash ./gradlew --no-daemon -PaladhkarPlatform=android :androidApp:assembleDebug :shared:jvmTest
       - uses: actions/upload-artifact@v4
         with:
           name: debug-apk
-          path: aladhkar/app/build/outputs/apk/debug/*.apk
+          path: aladhkar/androidApp/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   ios:
@@ -73,4 +73,12 @@ jobs:
       - name: Build the unsigned iOS app
         run: |
           xcodebuild -project AlAdhkar.xcodeproj -scheme AlAdhkar -configuration Release \
+            -derivedDataPath "$RUNNER_TEMP/aladhkar-ios" \
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Verify the native iOS app resources
+        run: |
+          app="$RUNNER_TEMP/aladhkar-ios/Build/Products/Release-iphoneos/AlAdhkar.app"
+          test -s "$app/files/catalog/ar.pb.gz.bin"
+          test -s "$app/files/catalog/resources.pb.gz.bin"
+          test -s "$app/font/kfgqpc_uthman_taha_naskh.ttf"
+          test "$(/usr/bin/plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.aladhkar.ios

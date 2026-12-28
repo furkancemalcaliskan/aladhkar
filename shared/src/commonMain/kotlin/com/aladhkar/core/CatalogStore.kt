@@ -15,8 +15,6 @@ import kotlinx.serialization.protobuf.ProtoNumber
 import okio.ByteString.Companion.toByteString
 import okio.FileSystem
 import okio.Path
-import org.jetbrains.compose.resources.ExperimentalResourceApi
-import com.aladhkar.resources.Res
 
 const val DEFAULT_CONTENT_BASE_URL = "https://raw.githubusercontent.com/furkancemalcaliskan/aladhkar-content/main"
 const val MAX_PACK_BYTES = 16 * 1024 * 1024
@@ -59,15 +57,10 @@ data class UserSettings(
 
 interface AdhkarPlatform {
     val storage: Path
-    val locale: String
-    val appVersion: String get() = ""
-    fun shortDateTime(epochMillis: Long): String = ""
     val fileSystem: FileSystem get() = FileSystem.SYSTEM
     val canDownload: Boolean
     suspend fun download(path: String, limit: Int, onBytes: (Int) -> Unit = {}): ByteArray
     fun gunzip(bytes: ByteArray, limit: Int): ByteArray
-    fun languageName(code: String): String = code
-    fun openQuran(surah: Int, first: Int, last: Int): Boolean
 }
 
 internal fun validateInventory(inventory: Inventory, requireArabic: Boolean = true) {
@@ -114,18 +107,15 @@ internal fun validateBundle(bundle: Bundle, descriptor: PackageDescriptor, autho
     }
 }
 
-internal data class TranslationCatalog(
+data class TranslationCatalog(
     val installed: Inventory,
     val available: Inventory,
 )
 
-@OptIn(ExperimentalResourceApi::class)
-class CatalogStore internal constructor(
+class CatalogStore(
     private val platform: AdhkarPlatform,
     private val readPackagedResource: suspend (String) -> ByteArray,
 ) {
-    constructor(platform: AdhkarPlatform) : this(platform, { Res.readBytes(it) })
-
     private val mutex = Mutex()
     private val fs = platform.fileSystem
     private val root = platform.storage
@@ -145,7 +135,7 @@ class CatalogStore internal constructor(
         writeAtomic(root / "settings.pb", ProtoBuf.encodeToByteArray(UserSettings.serializer(), settings))
     }
 
-    internal suspend fun translationCatalog(
+    suspend fun translationCatalog(
         known: Inventory? = null,
         refresh: Boolean = false,
     ): TranslationCatalog = withContext(Dispatchers.Default) {
@@ -164,7 +154,7 @@ class CatalogStore internal constructor(
         }
     }
 
-    internal suspend fun installTranslation(descriptor: PackageDescriptor, onProgress: (Int) -> Unit) =
+    suspend fun installTranslation(descriptor: PackageDescriptor, onProgress: (Int) -> Unit) =
         withContext(Dispatchers.Default) {
             mutex.withLock {
                 check(platform.canDownload && descriptor.language != "ar")
@@ -184,7 +174,7 @@ class CatalogStore internal constructor(
             }
         }
 
-    internal suspend fun deleteTranslation(language: String) = withContext(Dispatchers.Default) {
+    suspend fun deleteTranslation(language: String) = withContext(Dispatchers.Default) {
         mutex.withLock {
             require(language != "ar")
             val installed = installedInventory(packagedInventory())

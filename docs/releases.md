@@ -2,7 +2,7 @@
 
 ## Promote and tag
 
-1. Complete the milestone's pre-release checks and configure production signing. Leave items that depend on the signed release artifacts open until those artifacts are verified. Confirm `versionName` and `versionCode` in [the Android build](../app/build.gradle.kts) and matching iOS values in [the XcodeGen spec](../iosApp/project.yml).
+1. Complete the milestone's pre-release checks and configure production signing. Leave items that depend on the signed release artifacts open until those artifacts are verified. Confirm `versionName` and `versionCode` in [the Android build](../androidApp/build.gradle.kts) and matching iOS values in [the XcodeGen spec](../iosApp/project.yml).
 2. Open a release PR from `develop` to `main`. Record passing CI and the maintainer's device acceptance result or waiver. Resolve review discussions and use a merge commit.
 3. After the maintainer authorizes publication, create a signed annotated `vMAJOR.MINOR.PATCH` tag on the promoted `main` commit. Verify GitHub recognizes the signing key. Push the tag.
 4. Review the draft produced by [the release workflow](../.github/workflows/release.yml). Verify the signed Android APK and iOS IPA, their SHA-256 checksums, and the Android R8 mapping. Install-test the APK and verify the IPA in App Store Connect before publishing the draft.
@@ -18,7 +18,7 @@ The workflow checks the tag signature, main ancestry, and both version numbers. 
 | `ALADHKAR_KEY_ALIAS` | Production signing alias |
 | `ALADHKAR_KEY_PASSWORD` | Signing key password |
 
-Keep the production keystore outside the repository. Without credentials, `./gradlew :app:assembleRelease` builds an unsigned preflight APK.
+Keep the production keystore outside the repository. Without credentials, `./gradlew :androidApp:assembleRelease` builds an unsigned preflight APK.
 
 ## iOS export
 
