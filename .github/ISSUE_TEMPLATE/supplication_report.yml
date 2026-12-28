@@ -1,0 +1,25 @@
+name: Supplication report
+description: Report a problem with Arabic text, translation, references, or repetition counts
+title: "[Supplication]: "
+labels: [bug]
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Supplication reference
+      placeholder: "Category:chapter:supplication, for example 2:1:1"
+    validations:
+      required: true
+  - type: input
+    id: edition
+    attributes:
+      label: App version and selected translation
+    validations:
+      required: true
+  - type: textarea
+    id: discrepancy
+    attributes:
+      label: Describe the discrepancy
+      description: Include the source edition and reference if available.
+    validations:
+      required: true

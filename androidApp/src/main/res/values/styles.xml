@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.AlAdhkar" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">@bool/startup_light_bars</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowBackground">@color/startup_default_background</item>
+    </style>
+</resources>

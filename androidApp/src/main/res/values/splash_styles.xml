@@ -1,0 +1,110 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <attr name="startupBackground" format="color" />
+    <attr name="startupInk" format="color" />
+    <attr name="startupLightBars" format="boolean" />
+    <style name="Theme.AlAdhkar.Splash" parent="Theme.SplashScreen">
+        <item name="startupBackground">@color/startup_default_background</item>
+        <item name="startupInk">@color/startup_default_ink</item>
+        <item name="startupLightBars">@bool/startup_light_bars</item>
+        <item name="windowSplashScreenBackground">?attr/startupBackground</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="postSplashScreenTheme">@style/Theme.AlAdhkar</item>
+        <item name="android:statusBarColor">?attr/startupBackground</item>
+        <item name="android:navigationBarColor">?attr/startupBackground</item>
+        <item name="android:windowLightStatusBar">?attr/startupLightBars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">?attr/startupLightBars</item>
+    </style>
+
+    <style name="Theme.AlAdhkar.Splash.Green" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_green_background</item>
+        <item name="startupInk">@color/startup_green_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Red" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_red_background</item>
+        <item name="startupInk">@color/startup_red_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Purple" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_purple_background</item>
+        <item name="startupInk">@color/startup_purple_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Violet" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_violet_background</item>
+        <item name="startupInk">@color/startup_violet_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Yellow" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_yellow_background</item>
+        <item name="startupInk">@color/startup_yellow_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Mono" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_mono_background</item>
+        <item name="startupInk">@color/startup_mono_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_default_light_background</item>
+        <item name="startupInk">@color/startup_default_light_ink</item>
+        <item name="startupLightBars">true</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Green" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_green_light_background</item>
+        <item name="startupInk">@color/startup_green_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Red" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_red_light_background</item>
+        <item name="startupInk">@color/startup_red_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Purple" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_purple_light_background</item>
+        <item name="startupInk">@color/startup_purple_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Violet" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_violet_light_background</item>
+        <item name="startupInk">@color/startup_violet_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Yellow" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_yellow_light_background</item>
+        <item name="startupInk">@color/startup_yellow_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.Mono" parent="Theme.AlAdhkar.Splash.Light">
+        <item name="startupBackground">@color/startup_mono_light_background</item>
+        <item name="startupInk">@color/startup_mono_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark" parent="Theme.AlAdhkar.Splash">
+        <item name="startupBackground">@color/startup_default_dark_background</item>
+        <item name="startupInk">@color/startup_default_dark_ink</item>
+        <item name="startupLightBars">false</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Green" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_green_dark_background</item>
+        <item name="startupInk">@color/startup_green_dark_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Red" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_red_dark_background</item>
+        <item name="startupInk">@color/startup_red_dark_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Purple" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_purple_dark_background</item>
+        <item name="startupInk">@color/startup_purple_dark_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Violet" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_violet_dark_background</item>
+        <item name="startupInk">@color/startup_violet_dark_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Yellow" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_yellow_dark_background</item>
+        <item name="startupInk">@color/startup_yellow_dark_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.Mono" parent="Theme.AlAdhkar.Splash.Dark">
+        <item name="startupBackground">@color/startup_mono_dark_background</item>
+        <item name="startupInk">@color/startup_mono_dark_ink</item>
+    </style>
+
+    <style name="Theme.AlAdhkar.Splash.ClassicGreen" parent="Theme.AlAdhkar.Splash.Green">
+        <item name="startupInk">@color/startup_classic_green_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Light.ClassicGreen" parent="Theme.AlAdhkar.Splash.Light.Green">
+        <item name="startupInk">@color/startup_classic_green_light_ink</item>
+    </style>
+    <style name="Theme.AlAdhkar.Splash.Dark.ClassicGreen" parent="Theme.AlAdhkar.Splash.Dark.Green">
+        <item name="startupInk">@color/startup_classic_green_dark_ink</item>
+    </style>
+</resources>

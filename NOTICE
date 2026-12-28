@@ -7,4 +7,6 @@ https://github.com/furkancemalcaliskan/alkitab
 The palette values, additional interface drawables, and reference font assets are reused from the Al-Hikma app.
 https://github.com/furkancemalcaliskan/alhikma
 
-The content bundled with the application is published by IslamHouse. It has separate rights and attribution. See the Edition metadata in each package and the content rights report.
+The unmodified font binaries in assets/font were taken from Al-Hikma revision 732d9f4cba2bf6f0e47f38d07b0deb2ddcd8135f. The Google Sans, Lora, Noto Serif Bengali, Noto Nastaliq Urdu, and KFGQPC Uthman Taha Naskh licenses and notices are in third_party/fonts and are included in the app resources. KFGQPC Uthman Taha Naskh is attributed to the King Fahd Glorious Quran Printing Complex.
+
+The bundled Arabic catalog and the Turkish host test fixture come from aladhkar-content revision a94e832b3ca4c4c352b85ac418bcf4e3149f81aa. The source editions are published by IslamHouse and have separate rights and attribution. See the Edition metadata in each package and the content rights report.

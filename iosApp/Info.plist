@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>font/kfgqpc_uthman_taha_naskh.ttf</string>
+		<string>font/kfgqpc_uthman_taha_naskh_bold.ttf</string>
+		<string>font/lora_bold.ttf</string>
+		<string>font/lora_bold_italic.ttf</string>
+		<string>font/lora_italic.ttf</string>
+		<string>font/lora_regular.ttf</string>
+		<string>font/noto_nastaliq_urdu_regular.ttf</string>
+		<string>font/noto_serif_bengali_bold.ttf</string>
+		<string>font/noto_serif_bengali_regular.ttf</string>
+	</array>
+</dict>
+</plist>
