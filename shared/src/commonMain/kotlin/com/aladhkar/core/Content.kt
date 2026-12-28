@@ -62,13 +62,13 @@ data class SourceReference(
     @ProtoNumber(8) val verification: String = "",
 )
 
-internal fun Iterable<SourceReference>.verifiedQuranReferences(): List<SourceReference> =
+fun Iterable<SourceReference>.verifiedQuranReferences(): List<SourceReference> =
     filter {
         it.kind == "quran" && it.verification.isNotBlank() &&
             it.surah in 1..114 && it.firstAyah in 1..286 && it.lastAyah in it.firstAyah..286
     }.distinctBy { Triple(it.surah, it.firstAyah, it.lastAyah) }
 
-internal fun SourceReference.quranLocation(): String =
+fun SourceReference.quranLocation(): String =
     if (firstAyah == lastAyah) "$surah:$firstAyah" else "$surah:$firstAyah–$lastAyah"
 
 @Serializable

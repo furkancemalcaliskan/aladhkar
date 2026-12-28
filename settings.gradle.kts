@@ -13,4 +13,7 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "aladhkar"
-include(":app", ":shared")
+include(":shared")
+if (providers.gradleProperty("aladhkarPlatform").orNull != "ios") {
+    include(":androidApp")
+}

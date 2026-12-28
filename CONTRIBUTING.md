@@ -9,15 +9,15 @@
 
 ## Build locally
 
-Use JDK 25 and Android SDK Platform 36. Clone Al-Adhkar to build the app. The offline Arabic catalog and fonts are included in the [shared Compose resources](shared/src/commonMain/composeResources). The app fetches available translations from aladhkar-content at runtime.
+Use JDK 25 and Android SDK Platform 36. Clone Al-Adhkar to build the app. Both apps package the [offline Arabic catalog](shared/catalog) and [fonts](assets/font). The app fetches available translations from aladhkar-content at runtime.
 
 ```sh
-./gradlew :app:assembleDebug :shared:testAndroidHostTest
+./gradlew :androidApp:assembleDebug :shared:jvmTest
 ```
 
 Use `gradlew.bat` on Windows.
 
-For iOS, install Xcode and XcodeGen on macOS and run the following from the repository root.
+For iOS, install JDK 25, Xcode 26 and XcodeGen on macOS. Run the following from the repository root. The Xcode build configures the Kotlin iOS framework independently of the Android SDK.
 
 ```sh
 cd iosApp

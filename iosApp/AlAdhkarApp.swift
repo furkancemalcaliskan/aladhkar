@@ -1,22 +1,18 @@
-import AlAdhkar
 import SwiftUI
-import UIKit
 
 @main
 struct AlAdhkarApp: App {
+    @StateObject private var model = AdhkarModel()
+
     var body: some Scene {
         WindowGroup {
-            SharedReader()
-                .ignoresSafeArea()
+            AdhkarRoot()
+                .environmentObject(model)
+                .environment(\.layoutDirection, model.isRightToLeft ? .rightToLeft : .leftToRight)
+                .preferredColorScheme(model.systemAppearance)
+                .tint(model.accent)
+                .foregroundStyle(model.appColors.ink)
+                .background(model.appColors.background.ignoresSafeArea())
         }
     }
-}
-
-private struct SharedReader: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController {
-        let endpoint = Bundle.main.object(forInfoDictionaryKey: "AlAdhkarContentBaseURL") as? String
-        return MainViewControllerKt.MainViewController(contentBaseUrl: endpoint)
-    }
-
-    func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }
